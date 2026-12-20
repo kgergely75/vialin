@@ -1,0 +1,25 @@
+<resources>
+    <string name="app_name" translatable="false">Vialin</string>
+    <string name="clef_treble">Treble</string>
+    <string name="clef_bass">Bass</string>
+    <string name="clef_both">Both</string>
+    <string name="best_score">Best score: %1$d</string>
+    <string name="sound">Sound</string>
+    <string name="start">Start</string>
+    <string name="seconds">s</string>
+    <string name="time_left">⏱ %1$d s</string>
+    <string name="score">Score %1$d</string>
+    <string name="new_best">New best!</string>
+    <string name="rank_beginner">Beginner</string>
+    <string name="rank_skilful">Skilful</string>
+    <string name="rank_master">Master</string>
+    <string name="rank_virtuoso">Virtuoso</string>
+    <string name="accuracy">Accuracy</string>
+    <string name="average_time">Average time</string>
+    <string name="fastest">Fastest</string>
+    <string name="correct_of_answered">%1$d / %2$d correct</string>
+    <string name="per_correct_answer">per correct answer</string>
+    <string name="clef_mode_played">%1$s clef</string>
+    <string name="home">Home</string>
+    <string name="play_again">Play again</string>
+</resources>
