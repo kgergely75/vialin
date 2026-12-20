@@ -6,9 +6,14 @@ export interface HomeProps {
   clefMode: ClefMode
   best: Record<ClefMode, number>
   soundOn: boolean
+  /** The Player's nickname, or null before one is chosen. */
+  nickname: string | null
   onClefMode(mode: ClefMode): void
   onSoundOn(on: boolean): void
   onStart(): void
+  onLeaderboard(): void
+  /** Tapping the nickname corner: Settings, or the nickname screen when there is none yet. */
+  onPlayer(): void
 }
 
 export function homeScreen(props: HomeProps): HTMLElement {
@@ -36,9 +41,19 @@ export function homeScreen(props: HomeProps): HTMLElement {
   start.type = 'button'
   start.onclick = props.onStart
 
+  const leaderboard = el('button', 'outline-button leaderboard-button', `🏆 ${t.leaderboard}`)
+  leaderboard.type = 'button'
+  leaderboard.onclick = props.onLeaderboard
+
+  const player = el('button', 'player-chip', props.nickname ? `👤 ${props.nickname}` : t.setNickname)
+  player.type = 'button'
+  player.onclick = props.onPlayer
+  if (!navigator.onLine) player.append(el('span', 'offline-chip', t.offlineChip))
+
   return el(
     'main',
     'home',
+    player,
     icon,
     el(
       'div',
@@ -47,7 +62,7 @@ export function homeScreen(props: HomeProps): HTMLElement {
       modes,
       el('p', 'best', t.bestScore(formatInt(props.best[props.clefMode]))),
       sound,
-      start,
+      el('div', 'start-row', start, leaderboard),
       el('p', 'keyboard-hint', t.keyboardHint),
     ),
   )

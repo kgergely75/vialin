@@ -1,6 +1,7 @@
 import { formatInt, formatPercent, formatSeconds, t } from '../i18n'
 import type { GameResult } from '../game/game'
 import { MAX_STARS, rankOf, starsOf } from '../model/rank'
+import type { Submission } from '../net/queue'
 import { el } from './dom'
 
 const COUNT_UP_MILLIS = 1_200
@@ -11,6 +12,8 @@ export const BUTTONS_LOCKED_MILLIS = 2_500
 export interface ResultsProps {
   result: GameResult
   newBest: boolean
+  /** Where the Game landed on this week's Leaderboard, once the server answers; null without a Player. */
+  submission: Promise<Submission> | null
   onPlayAgain(): void
   onHome(): void
 }
@@ -43,6 +46,7 @@ export function resultsScreen(props: ResultsProps): { root: HTMLElement; unlocke
     el('div', 'played-mode', t.clefModePlayed(t.clef[result.clefMode])),
   )
   if (newBest) summary.append(fadeIn(el('div', 'new-best', `🏆 ${t.newBest}`), revealAt))
+  if (props.submission) summary.append(fadeIn(weeklyPlace(props.submission), revealAt))
 
   const accuracy = result.answered > 0 ? formatPercent(result.correct / result.answered) : '–'
   const cards = el(
@@ -74,6 +78,23 @@ export function resultsScreen(props: ResultsProps): { root: HTMLElement; unlocke
   const root = el('main', 'results', el('div', 'results-body', summary, cards), buttons)
   if (newBest) root.append(confetti())
   return { root, unlocked: () => unlocked }
+}
+
+/** E.g. "Heti helyezés: 3. (↑2)"; filled in when the server answers. */
+function weeklyPlace(submission: Promise<Submission>): HTMLElement {
+  const line = el('div', 'weekly-place')
+  void submission.then((s) => {
+    if (s.kind === 'offline') {
+      line.textContent = t.scoreQueued
+      line.classList.add('muted')
+    } else if (s.kind === 'placed' && s.place.after !== null) {
+      const { before, after } = s.place
+      const change =
+        before === null ? ` (${t.newOnBoard})` : before > after ? ` (↑${before - after})` : ''
+      line.textContent = t.weeklyPlace(t.ordinal(after)) + change
+    }
+  })
+  return line
 }
 
 function fadeIn(element: HTMLElement, afterMillis: number): HTMLElement {
