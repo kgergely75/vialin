@@ -50,16 +50,20 @@ Terms follow [GLOSSARY.md](../GLOSSARY.md). Why this is a PWA and not a native a
 - New Best score: "New best!" badge, confetti burst, and a C–E–G–C arpeggio (if Sound is on).
 - Buttons: Home, Play again, centred at the bottom (clear of where the answer columns were). They stay hidden and untappable for 2.5 s so stray taps from the Game can't skip the results; a new Game only starts from Play again.
 
-## Competition (planned)
-- Player: unique nickname (3–16 chars, letters incl. Hungarian accents, digits, space, `_`, `-`; case-insensitive unique; bad-word filtered; changeable) with an anonymous device login. A transfer code continues the same Player on another device. A Player can delete themselves and all their Games in-app. No other personal data.
+## Competition
+Why Scores are trusted from the device: [ADR 0002](adr/0002-scores-computed-on-device.md).
+
+- Player: unique nickname (3–16 chars, letters incl. Hungarian accents, digits, space, `_`, `-`; case-insensitive unique; bad-word filtered; changeable) with an anonymous device login. A Player can delete themselves and all their Games in-app. No other personal data.
+- Transfer code (`XXXX-XXXX-XXXX`, from an alphabet without look-alikes) continues the same Player on another device. It is stored hashed and works once; asking for a new one cancels the old. A device that already has a Player with Games must delete it before using a code.
+- When a Group's owner leaves or is deleted, the longest-standing member becomes owner; an empty Group is deleted.
 - Every finished Game is saved (Player, Clef mode, Score, correct/answered, average and fastest Response time, time played). Games finished offline are queued and sent when online. Server-side sanity checks: Score ≤ correct × 1000, plausible answer count, at most ~30 Games per hour.
 - Leaderboards per Clef mode: all-time and this week (resets Monday 00:00 Europe/Budapest), for everyone or for one Group. Top 20 plus the Player's own row; ties go to whoever reached the Score first.
 - Groups: any Player creates one and gets a 6-character Join code; Players can be in several Groups and leave any time; the owner renames, removes members, regenerates the code, deletes the Group; max 100 members.
 - UI: nickname screen on first launch; Home gets a Leaderboard button and the nickname corner (Settings: nickname, transfer code, Groups, delete Player); the results screen shows the weekly Place, e.g. "3rd (↑2)".
-- Backend: Supabase (EU, Frankfurt) with anonymous auth and row-level security; schema as migrations in `supabase/migrations/`.
+- Backend: Supabase (EU, Ireland) with anonymous auth. Tables are closed (RLS, no policies); all access goes through validated security-definer functions. Schema as migrations in `supabase/migrations/`, applied with `npx supabase db push --linked`.
 
-## Persistence (until Competition lands)
-- Best score per Clef mode and the Sound setting, stored in the browser.
+## Persistence on the device
+- The Sound setting, this device's Best score per Clef mode (Home shows the higher of this and the Player's Best score on the server), and the queue of Games not yet sent.
 
 ## Testing / done
 - Vitest unit tests: notation (Pitch → Note name, ranges, ledger lines, frequencies), scoring, Rank, no-repeat Pitch picker.
